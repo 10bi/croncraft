@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CronCraft — Visual Cron Expression Builder</title>
+  <meta name="description" content="Build, understand, and validate cron expressions visually. No documentation needed." />
+  <link rel="stylesheet" href="style.css" />
+  <link rel="icon" href="favicon.png">
+</head>
+<body>
+
+  <!-- ═══════════════════════════════════════════════════
+       HEADER
+  ═══════════════════════════════════════════════════ -->
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon">
+          <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+            <circle cx="14" cy="14" r="12" stroke="currentColor" stroke-width="2"/>
+            <path d="M14 7v7l4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            <circle cx="14" cy="14" r="2" fill="currentColor"/>
+          </svg>
+        </div>
+        <span class="brand-name">CronCraft</span>
+        <span class="brand-tag">v2.0</span>
+      </div>
+      <div class="header-actions">
+        <button class="btn-icon" id="themeToggle" title="Toggle theme" aria-label="Toggle dark/light mode">
+          <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/>
+            <line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/>
+            <line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/>
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+          </svg>
+          <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-layout">
+
+    <!-- ═══════════════════════════════════════════════════
+         HERO OUTPUT STRIP
+    ═══════════════════════════════════════════════════ -->
+    <section class="output-strip">
+      <div class="output-strip-inner">
+        <div class="output-label">CRON EXPRESSION</div>
+        <div class="output-expression" id="cronOutput">* * * * *</div>
+        <div class="output-human" id="humanReadable">Every minute</div>
+        <div class="output-actions">
+          <button class="btn-copy" id="copyBtn" title="Copy expression">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+            </svg>
+            Copy
+          </button>
+          <button class="btn-secondary" id="exportBtn" title="Export as JSON">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
+            </svg>
+            Export
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <div class="content-grid">
+
+      <!-- ═══════════════════════════════════════════════════
+           LEFT PANEL: VISUAL BUILDER
+      ═══════════════════════════════════════════════════ -->
+      <section class="panel builder-panel">
+        <div class="panel-header">
+          <span class="panel-title">Visual Builder</span>
+          <span class="panel-subtitle">Configure each field below</span>
+        </div>
+
+        <!-- TAB NAV -->
+        <div class="tab-nav" role="tablist">
+          <button class="tab-btn active" role="tab" data-field="minute" aria-selected="true">Minute</button>
+          <button class="tab-btn" role="tab" data-field="hour" aria-selected="false">Hour</button>
+          <button class="tab-btn" role="tab" data-field="day" aria-selected="false">Day</button>
+          <button class="tab-btn" role="tab" data-field="month" aria-selected="false">Month</button>
+          <button class="tab-btn" role="tab" data-field="weekday" aria-selected="false">Weekday</button>
+        </div>
+
+        <!-- FIELD PANELS -->
+        <div class="field-panels">
+
+          <!-- MINUTE -->
+          <div class="field-panel active" id="panel-minute">
+            <div class="field-type-row">
+              <label class="radio-card">
+                <input type="radio" name="minute-type" value="every" checked />
+                <span class="radio-label">Every minute</span>
+              </label>
+              <label class="radio-card">
+                <input type="radio" name="minute-type" value="specific" />
+                <span class="radio-label">Specific minutes</span>
+              </label>
+              <label class="radio-card">
+                <input type="radio" name="minute-type" value="range" />
+                <span class="radio-label">Range</span>
+              </label>
+              <label class="radio-card">
+                <input type="radio" name="minute-type" value="step" />
+                <span class="radio-label">Every N minutes</span>
+              </label>
+            </div>
+            <div class="field-config" id="minute-config">
+              <!-- populated by JS -->
+            </div>
+          </div>
+
+          <!-- HOUR -->
+          <div class="field-panel" id="panel-hour">
+            <div class="field-type-row">
+              <label class="radio-card">
+                <input type="radio" name="hour-type" value="every" checked />
+                <span class="radio-label">Every hour</span>
+              </label>
+              <label class="radio-card">
+                <input type="radio" name="hour-type" value="specific" />
+                <span class="radio-label">Specific hours</span>
+              </label>
+              <label class="radio-card">
+                <input type="radio" name="hour-type" value="range" />
+                <span class="radio-label">Range</span>
+              </label>
+              <label class="radio-card">
+                <input type="radio" name="hour-type" value="step" />
+                <span class="radio-label">Every N hours</span>
+              </label>
+            </div>
+            <div class="field-config" id="hour-config"></div>
+          </div>
+
+          <!-- DAY OF MONTH -->
+          <div class="field-panel" id="panel-day">
+            <div class="field-type-row">
+              <label class="radio-card">
+                <input type="radio" name="day-type" value="every" checked />
+                <span class="radio-label">Every day</span>
+              </label>
+              <label class="radio-card">
+                <input type="radio" name="day-type" value="specific" />
+                <span class="radio-label">Specific days</span>
+              </label>
+              <label class="radio-card">
+                <input type="radio" name="day-type" value="range" />
+                <span class="radio-label">Range</span>
+              </label>
+              <label class="radio-card">
+                <input type="radio" name="day-type" value="step" />
+                <span class="radio-label">Every N days</span>
+              </label>
+            </div>
+            <div class="field-config" id="day-config"></div>
+          </div>
+
+          <!-- MONTH -->
+          <div class="field-panel" id="panel-month">
+            <div class="field-type-row">
+              <label class="radio-card">
+                <input type="radio" name="month-type" value="every" checked />
+                <span class="radio-label">Every month</span>
+              </label>
+              <label class="radio-card">
+                <input type="radio" name="month-type" value="specific" />
+                <span class="radio-label">Specific months</span>
+              </label>
+              <label class="radio-card">
+                <input type="radio" name="month-type" value="range" />
+                <span class="radio-label">Range</span>
+              </label>
+              <label class="radio-card">
+                <input type="radio" name="month-type" value="step" />
+                <span class="radio-label">Every N months</span>
+              </label>
+            </div>
+            <div class="field-config" id="month-config"></div>
+          </div>
+
+          <!-- WEEKDAY -->
+          <div class="field-panel" id="panel-weekday">
+            <div class="field-type-row">
+              <label class="radio-card">
+                <input type="radio" name="weekday-type" value="every" checked />
+                <span class="radio-label">Every weekday</span>
+              </label>
+              <label class="radio-card">
+                <input type="radio" name="weekday-type" value="specific" />
+                <span class="radio-label">Specific days</span>
+              </label>
+              <label class="radio-card">
+                <input type="radio" name="weekday-type" value="range" />
+                <span class="radio-label">Range</span>
+              </label>
+            </div>
+            <div class="field-config" id="weekday-config"></div>
+          </div>
+
+        </div><!-- /field-panels -->
+
+        <!-- EXPRESSION BREAKDOWN -->
+        <div class="expr-breakdown">
+          <div class="breakdown-label">Expression breakdown</div>
+          <div class="breakdown-parts">
+            <div class="bp" id="bp-minute"><span class="bp-val" id="bpv-minute">*</span><span class="bp-name">minute</span></div>
+            <div class="bp" id="bp-hour"><span class="bp-val" id="bpv-hour">*</span><span class="bp-name">hour</span></div>
+            <div class="bp" id="bp-day"><span class="bp-val" id="bpv-day">*</span><span class="bp-name">day</span></div>
+            <div class="bp" id="bp-month"><span class="bp-val" id="bpv-month">*</span><span class="bp-name">month</span></div>
+            <div class="bp" id="bp-weekday"><span class="bp-val" id="bpv-weekday">*</span><span class="bp-name">weekday</span></div>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- ═══════════════════════════════════════════════════
+           RIGHT PANEL: PARSE / NEXT RUNS / PRESETS
+      ═══════════════════════════════════════════════════ -->
+      <aside class="panel right-panel">
+
+        <!-- PARSE INPUT -->
+        <div class="sub-panel">
+          <div class="sub-panel-header">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+            Parse Expression
+          </div>
+          <div class="parse-row">
+            <input class="parse-input" id="parseInput" type="text" placeholder="Paste any cron: 0 9 * * MON-FRI" maxlength="100" autocomplete="off" spellcheck="false" />
+            <button class="btn-parse" id="parseBtn">Parse</button>
+          </div>
+          <div class="parse-error hidden" id="parseError">Invalid cron expression</div>
+        </div>
+
+        <!-- NEXT RUNS -->
+        <div class="sub-panel">
+          <div class="sub-panel-header">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>
+            </svg>
+            Next 5 Scheduled Runs
+          </div>
+          <div class="next-runs" id="nextRuns">
+            <!-- populated by JS -->
+          </div>
+        </div>
+
+        <!-- PRESETS -->
+        <div class="sub-panel">
+          <div class="sub-panel-header">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
+            </svg>
+            Common Presets
+          </div>
+          <div class="presets-grid" id="presetsGrid">
+            <!-- populated by JS -->
+          </div>
+        </div>
+
+        <!-- TIMEZONE NOTE -->
+        <div class="tz-note" id="tzNote">
+          <!-- populated by JS -->
+        </div>
+
+      </aside>
+
+    </div><!-- /content-grid -->
+
+    <!-- ═══════════════════════════════════════════════════
+         REFERENCE TABLE
+    ═══════════════════════════════════════════════════ -->
+    <section class="ref-section">
+      <div class="ref-header">
+        <span class="ref-title">Quick Reference</span>
+        <span class="ref-subtitle">Special characters & syntax</span>
+      </div>
+      <div class="ref-grid">
+        <div class="ref-card">
+          <div class="ref-char">*</div>
+          <div class="ref-name">Wildcard</div>
+          <div class="ref-desc">Matches every value in the field</div>
+          <div class="ref-example"><code>* * * * *</code> — Every minute</div>
+        </div>
+        <div class="ref-card">
+          <div class="ref-char">,</div>
+          <div class="ref-name">List</div>
+          <div class="ref-desc">Specify multiple values</div>
+          <div class="ref-example"><code>0 9,17 * * *</code> — At 9am and 5pm</div>
+        </div>
+        <div class="ref-card">
+          <div class="ref-char">-</div>
+          <div class="ref-name">Range</div>
+          <div class="ref-desc">Define a continuous range</div>
+          <div class="ref-example"><code>0 9-17 * * *</code> — Every hour 9–17</div>
+        </div>
+        <div class="ref-card">
+          <div class="ref-char">/</div>
+          <div class="ref-name">Step</div>
+          <div class="ref-desc">Run every Nth value</div>
+          <div class="ref-example"><code>*/15 * * * *</code> — Every 15 min</div>
+        </div>
+        <div class="ref-card">
+          <div class="ref-char">L</div>
+          <div class="ref-name">Last</div>
+          <div class="ref-desc">Last day of month or week</div>
+          <div class="ref-example"><code>0 0 L * *</code> — Last day of month</div>
+        </div>
+        <div class="ref-card">
+          <div class="ref-char">#</div>
+          <div class="ref-name">Nth</div>
+          <div class="ref-desc">Nth weekday of month</div>
+          <div class="ref-example"><code>0 0 * * 1#1</code> — 1st Monday</div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- TOAST -->
+  <div class="toast" id="toast" role="alert" aria-live="polite"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>
